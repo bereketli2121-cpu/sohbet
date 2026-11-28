@@ -136,3 +136,258 @@ async function react(id,e,cur){
   if(!u)return;
   try{
     await updateDoc(doc(db,"messages",id),{["reactions."+u.uid]:cur===e?deleteField():e});
+      }catch(err){}
+}
+
+function openPick(el,id,m){
+  const u=auth.currentUser;
+  if(!u)return;
+  const cur=el.rx[u.uid];
+  pick.innerHTML="";
+  const row=document.createElement("div");
+  row.className="er";
+  ["❤️","😂","👍","😮","😢"].forEach(e=>{
+    const b=document.createElement("button");
+    b.textContent=e;
+    if(cur===e)b.className="on";
+    b.onclick=()=>react(id,e,cur);
+    row.appendChild(b);
+  });
+  pick.appendChild(row);
+  if(m.text){
+    const c=document.createElement("button");
+    c.className="cp";
+    c.textContent="Kopyala";
+    c.onclick=()=>{
+      if(navigator.clipboard)navigator.clipboard.writeText(m.text).catch(()=>{});
+      closePick();
+    };
+    pick.appendChild(c);
+  }
+  scrim.style.display="block";
+  const r=el.getBoundingClientRect();
+  const w=pick.offsetWidth,h=pick.offsetHeight;
+  let top=r.top-h-8;
+  if(top<8)top=r.bottom+8;
+  let left=el.classList.contains("me")?r.right-w:r.left;
+  left=Math.max(8,Math.min(left,innerWidth-w-8));
+  pick.style.top=top+"px";
+  pick.style.left=left+"px";
+}
+
+function renderRx(el,r,uid){
+  el.rx=r||{};
+  const vals=Object.values(el.rx);
+  el.classList.toggle("hasrx",vals.length>0);
+  el.rxc.style.display=vals.length?"flex":"none";
+  if(!vals.length)return;
+  const c={};
+  vals.forEach(v=>{c[v]=(c[v]||0)+1});
+  el.rxc.textContent=Object.entries(c).map(([e,n])=>n>1?e+" "+n:e).join("  ");
+  el.rxc.classList.toggle("mine",!!el.rx[uid]);
+}
+
+function markSeen(snap,uid){
+  if(document.visibilityState!=="visible")return;
+  snap.docs.forEach(d=>{
+    const m=d.data();
+    if(m.uid!==uid&&!m.seen&&!marking.has(d.id)){
+      marking.add(d.id);
+      updateDoc(doc(db,"messages",d.id),{seen:serverTimestamp()}).catch(()=>marking.delete(d.id));
+    }
+  });
+}
+const recheck=()=>{
+  const u=auth.currentUser;
+  if(u&&lastSnap)markSeen(lastSnap,u.uid);
+};
+document.addEventListener("visibilitychange",recheck);
+window.addEventListener("focus",recheck);
+
+function build(id,m,uid){
+  const el=document.createElement("div");
+  el.className="m "+(m.uid===uid?"me":"them");
+  el.rx={};
+  if(m.img){
+    const i=document.createElement("img");
+    i.className="p";i.src=m.img;i.alt="Fotoğraf";i.onload=stick;
+    i.onclick=()=>{
+      if(lp){lp=false;return}
+      $("bigimg").src=m.img;
+      $("big").style.display="flex";
+    };
+    el.appendChild(i);
+  }
+  if(m.audio){
+    const a=document.createElement("audio");
+    a.controls=true;a.preload="metadata";a.src=m.audio;
+    el.appendChild(a);
+  }
+  if(m.text){
+    const s=document.createElement("div");
+    s.textContent=m.text;
+    el.appendChild(s);
+  }
+  const t=document.createElement("div");
+  t.className="t";
+  el.appendChild(t);
+  el.tm=t;
+  const sn=document.createElement("div");
+  sn.className="t sn";
+  el.appendChild(sn);
+  el.sn=sn;
+  const c=document.createElement("div");
+  c.className="rx";
+  el.appendChild(c);
+  el.rxc=c;
+
+  el.addEventListener("pointerdown",e=>{
+    lp=false;
+    sx=e.clientX;sy=e.clientY;
+    clearTimeout(lt);
+    lt=setTimeout(()=>{lp=true;openPick(el,id,m)},420);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(lt)));
+  el.addEventListener("pointermove",e=>{
+    if(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)clearTimeout(lt);
+  });
+  el.addEventListener("contextmenu",e=>{
+    e.preventDefault();
+    lp=true;
+    openPick(el,id,m);
+  });
+  return el;
+}
+
+async function send(o){
+  const u=auth.currentUser;
+  if(!u)return;
+  await addDoc(collection(db,"messages"),{...o,uid:u.uid,t:serverTimestamp()});
+}
+
+$("big").onclick=()=>{$("big").style.display="none"};
+$("go").onclick=async()=>{
+  try{
+    $("err").textContent="";
+    await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value);
+  }catch(e){$("err").textContent="E-posta ya da şifre yanlış. Tekrar dene."}
+};
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
+$("out").onclick=()=>signOut(auth);
+
+$("tx").oninput=()=>$("bar").classList.toggle("has",$("tx").value.trim().length>0);
+const sendText=()=>{
+  const text=$("tx").value.trim();
+  if(!text)return;
+  $("tx").value="";
+  $("bar").classList.remove("has");
+  send({text});
+};
+$("send").onclick=sendText;
+$("tx").onkeydown=e=>{if(e.key==="Enter")sendText()};
+
+$("ph").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0];
+  e.target.value="";
+  if(!f)return;
+  try{
+    const img=await new Promise((ok,no)=>{
+      const i=new Image();
+      i.onload=()=>ok(i);i.onerror=no;
+      i.src=URL.createObjectURL(f);
+    });
+    let max=1000,q=0.7,data="";
+    for(let k=0;k<12;k++){
+      const r=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");
+      c.width=Math.round(img.width*r);
+      c.height=Math.round(img.height*r);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      data=c.toDataURL("image/jpeg",q);
+      if(data.length<700000)break;
+      q-=0.1;
+      if(q<0.4){q=0.7;max*=0.75}
+    }
+    if(data.length>=700000)throw 0;
+    await send({img:data});
+  }catch(err){alert("Fotoğraf gönderilemedi")}
+};
+
+let rec=null,chunks=[],timer=null;
+$("mic").onclick=async()=>{
+  if(rec){rec.stop();return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const types=["audio/mp4","audio/webm;codecs=opus","audio/webm"];
+    const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+    rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:32000}:{});
+    chunks=[];
+    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    rec.onstop=async()=>{
+      clearTimeout(timer);
+      stream.getTracks().forEach(t=>t.stop());
+      const type=rec.mimeType||mt||"audio/mp4";
+      rec=null;
+      $("mic").classList.remove("rec");
+      $("mic").innerHTML=MIC;
+      const blob=new Blob(chunks,{type});
+      if(blob.size<1000)return;
+      const data=await new Promise(ok=>{
+        const r=new FileReader();
+        r.onload=()=>ok(r.result);
+        r.readAsDataURL(blob);
+      });
+      if(data.length>900000){alert("Ses çok uzun, kısa tut");return}
+      try{await send({audio:data})}catch(e){alert("Ses gönderilemedi")}
+    };
+    rec.start();
+    $("mic").classList.add("rec");
+    $("mic").innerHTML=STOP;
+    timer=setTimeout(()=>{if(rec)rec.stop()},30000);
+  }catch(e){alert("Mikrofon izni verilmedi")}
+};
+
+onAuthStateChanged(auth,user=>{
+  if(unsub){unsub();unsub=null}
+  rows.clear();
+  marking.clear();
+  lastSnap=null;
+  msgs.innerHTML="";
+  closePick();
+  $("empty").style.display="none";
+  $("login").style.display=user?"none":"flex";
+  $("chat").style.display=user?"flex":"none";
+  if(!user){$("pw").value="";$("err").textContent="";return}
+  unsub=onSnapshot(query(collection(db,"messages"),orderBy("t")),snap=>{
+    lastSnap=snap;
+    $("empty").style.display=snap.empty?"flex":"none";
+    let lastSeen=null;
+    snap.docs.forEach(d=>{
+      const m=d.data({serverTimestamps:"estimate"});
+      if(m.uid===user.uid&&m.seen)lastSeen=d.id;
+    });
+    let prev=null;
+    snap.docs.forEach(d=>{
+      const m=d.data({serverTimestamps:"estimate"});
+      let el=rows.get(d.id);
+      if(!el){el=build(d.id,m,user.uid);rows.set(d.id,el)}
+      el.tm.textContent=m.t?fmt(m.t.toDate()):"";
+      if(d.id===lastSeen&&m.seen){
+        el.sn.textContent="Görüldü "+fmt(m.seen.toDate());
+        el.sn.style.display="block";
+      }else{
+        el.sn.style.display="none";
+      }
+      renderRx(el,m.reactions,user.uid);
+      const exp=prev?prev.nextSibling:msgs.firstChild;
+      if(el!==exp)msgs.insertBefore(el,exp);
+      prev=el;
+    });
+    if(snap.docChanges().some(c=>c.type==="added"))stick();
+    markSeen(snap,user.uid);
+  });
+});
+</script>
+</body>
+</html>
