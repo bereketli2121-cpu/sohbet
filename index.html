@@ -101,7 +101,7 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,doc,updateDoc,deleteField,query,orderBy,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,doc,updateDoc,deleteField,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({
   apiKey:"AIzaSyBbrjqYcJw0iG47smiFOvS4ofwCiqW1-N8",
   authDomain:"fakirwpsi.firebaseapp.com",
@@ -359,7 +359,9 @@ onAuthStateChanged(auth,user=>{
   $("login").style.display=user?"none":"flex";
   $("chat").style.display=user?"flex":"none";
   if(!user){$("pw").value="";$("err").textContent="";return}
-  unsub=onSnapshot(query(collection(db,"messages"),orderBy("t")),snap=>{
+  unsub=onSnapshot(query(collection(db,"messages"),orderBy("t","desc"),limit(40)),snap0=>{
+    snap0.docChanges().forEach(c=>{if(c.type==="removed"){const e=rows.get(c.doc.id);if(e){e.remove();rows.delete(c.doc.id)}}});
+    const snap={docs:snap0.docs.slice().reverse(),empty:snap0.empty,docChanges:()=>snap0.docChanges()};
     lastSnap=snap;
     $("empty").style.display=snap.empty?"flex":"none";
     let lastSeen=null;
