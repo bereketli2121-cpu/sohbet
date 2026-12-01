@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Sohbet">
+<meta name="apple-mobile-web-app-title" content="Beyzos Lounge">
 <meta name="theme-color" content="#fffafb">
-<title>Sohbet</title>
+<title>Beyzos Lounge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@ button:focus-visible,.field:focus-visible,#tx:focus-visible{outline:2px solid va
 
 #login,#chat{display:none;flex:1;min-height:0;flex-direction:column}
 #login{justify-content:center;padding:28px;gap:12px;width:100%;max-width:420px;margin:0 auto}
-#login h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:56px;line-height:1;color:var(--rose2)}
+#login h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:46px;line-height:1;color:var(--rose2)}
 #login p{margin:0 0 16px;color:var(--fog);font-size:16px}
 .field{font:inherit;font-size:16px;width:100%;padding:15px 18px;border:1.5px solid var(--line);background:#fff;border-radius:18px;outline:none;box-shadow:var(--sh);transition:border-color .2s,box-shadow .2s}
 .field:focus{border-color:var(--rose);box-shadow:0 0 0 4px rgba(232,70,124,.12)}
@@ -96,6 +96,25 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 .sm audio{width:100%}
 .sm a{color:var(--rose2);font-weight:700;text-decoration:none}
 .sx{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--fog)}
+.m.them{margin-left:30px}
+.ab{position:absolute;left:-32px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--fog);background:rgba(255,255,255,.65);opacity:.5}
+.ab:active{opacity:1;transform:translateY(-50%) scale(.9)}
+.rq{display:block;width:100%;margin:0 0 6px;padding:5px 9px;border-radius:10px;border-left:3px solid var(--rose);background:var(--blush);color:var(--ink);font-size:13px;line-height:1.3;text-align:left}
+.me .rq{background:rgba(255,255,255,.2);border-left-color:#fff;color:#fff}
+.rq b{display:block;font-size:11px;font-weight:800;opacity:.85}
+.rq span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.del{font-style:italic;opacity:.75}
+.flash{animation:flash 1.3s}
+@keyframes flash{0%,55%{outline:3px solid rgba(232,70,124,.5);outline-offset:3px}100%{outline:3px solid rgba(232,70,124,0);outline-offset:3px}}
+.dsep{align-self:center;padding:4px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--fog);font-size:12px;font-weight:700;margin:6px 0}
+#replybar{display:none;align-items:center;gap:10px;margin:0 12px;padding:8px 12px;border-radius:16px;background:var(--blush);border-left:3px solid var(--rose)}
+#replybar>div{flex:1;min-width:0}
+#rbl{font-size:11px;font-weight:800;color:var(--rose2)}
+#rbt{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbx{color:var(--fog);font-size:16px;padding:2px 6px}
+#rt{display:none;font-variant-numeric:tabular-nums;color:var(--rose2);font-weight:800;font-size:14px;padding:0 4px}
+.cp.dl{color:#c92a2a}
+#pick{max-height:calc(100dvh - 16px);overflow-y:auto}
 #scrim{display:none;position:fixed;inset:0;z-index:20}
 #pick{position:fixed;background:#fff;border-radius:28px;padding:6px;box-shadow:0 10px 30px rgba(160,60,95,.2);animation:pop .14s ease-out;max-width:calc(100vw - 16px)}
 .er{display:flex;gap:2px}
@@ -127,7 +146,7 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 </head>
 <body>
 <div id="login">
-<h1>Sohbet</h1>
+<h1>Beyzos Lounge</h1>
 <p>Sadece ikimizin odası.</p>
 <input class="field" id="em" type="email" placeholder="E-posta" autocomplete="username">
 <input class="field" id="pw" type="password" placeholder="Şifre" autocomplete="current-password">
@@ -136,7 +155,7 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 </div>
 
 <div id="chat">
-<div id="top"><div><h1>Sohbet</h1><div id="sub"></div></div><button id="out">Çıkış</button></div>
+<div id="top"><div><h1>Beyzos Lounge</h1><div id="sub"></div></div><button id="out">Çıkış</button></div>
 <div id="tabs">
 <button class="tab on" id="tabChat">Mesajlar</button>
 <button class="tab" id="tabPh">Fotoğraflar</button>
@@ -147,10 +166,12 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 <div id="msgs"></div>
 <div id="empty">Henüz mesaj yok.<br>İlk mesajı sen yaz.</div>
 <div id="sharebar"><span id="sharetxt"></span><button id="sharestop">Durdur</button></div>
+<div id="replybar"><div><div id="rbl"></div><div id="rbt"></div></div><button id="rbx" aria-label="İptal">✕</button></div>
 <div id="bar">
 <button class="ic" id="ph" aria-label="Fotoğraf gönder"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.2-1.8c.2-.3.5-.5.9-.5h4.4c.4 0 .7.2.9.5L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
 <button class="ic" id="loc" aria-label="Canlı konum paylaş"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 1 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
 <input id="tx" placeholder="Mesaj yaz" autocomplete="off">
+<span id="rt"></span>
 <button class="ic" id="mic" aria-label="Sesli mesaj kaydet"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 0 0 3-3V7a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V21"/></svg></button>
 <button class="ic" id="send" aria-label="Gönder"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 </div>
@@ -220,14 +241,16 @@ async function react(id,e,cur){
   }catch(err){}
 }
 
-function openPick(el,id,m){
-  const u=auth.currentUser;
-  if(!u)return;
+const EMOJIS=["❤️","😂","👍","😮","😢"];
+function openPick(el,id){
+  const u=auth.currentUser,m=el.md;
+  if(!u||!m||m.deleted)return;
+  const own=el.classList.contains("me");
   const cur=el.rx[u.uid];
   pick.innerHTML="";
   const row=document.createElement("div");
   row.className="er";
-  ["❤️","😂","👍","😮","😢"].forEach(e=>{
+  EMOJIS.forEach(e=>{
     const b=document.createElement("button");
     b.textContent=e;
     if(cur===e)b.className="on";
@@ -235,28 +258,26 @@ function openPick(el,id,m){
     row.appendChild(b);
   });
   pick.appendChild(row);
-  if(m.text){
-    const c=document.createElement("button");
-    c.className="cp";
-    c.textContent="Kopyala";
-    c.onclick=()=>{
-      if(navigator.clipboard)navigator.clipboard.writeText(m.text).catch(()=>{});
-      closePick();
-    };
-    pick.appendChild(c);
-  }
-  const sb=document.createElement("button");
-  sb.className="cp";
-  sb.textContent=el.star?"Yıldızı kaldır":"Yıldızla";
-  sb.onclick=()=>{closePick();toggleStar(id,!!el.star)};
-  pick.appendChild(sb);
+  const add=(label,fn,cls)=>{
+    const b=document.createElement("button");
+    b.className="cp"+(cls?" "+cls:"");
+    b.textContent=label;
+    b.onclick=()=>{closePick();fn()};
+    pick.appendChild(b);
+  };
+  add("Yanıtla",()=>startReply(el,id));
+  add(el.star?"Yıldızı kaldır":"Yıldızla",()=>toggleStar(id,!!el.star));
+  if(m.text)add("Kopyala",()=>{if(navigator.clipboard)navigator.clipboard.writeText(m.text).catch(()=>{})});
+  if(own&&m.text)add("Düzenle",()=>startEdit(el,id));
+  if(own)add("Sil",()=>deleteMsg(id),"dl");
   scrim.style.display="block";
-  const r=el.getBoundingClientRect();
+  const a=el.ab.getBoundingClientRect(),r=el.getBoundingClientRect();
   const w=pick.offsetWidth,h=pick.offsetHeight;
+  const vw=document.documentElement.clientWidth,vh=window.innerHeight;
   let top=r.top-h-8;
   if(top<8)top=r.bottom+8;
-  let left=el.classList.contains("me")?r.right-w:r.left;
-  left=Math.max(8,Math.min(left,innerWidth-w-8));
+  top=Math.max(8,Math.min(top,vh-h-8));
+  const left=Math.max(8,Math.min(a.left-4,vw-w-8));
   pick.style.top=top+"px";
   pick.style.left=left+"px";
 }
@@ -290,11 +311,110 @@ const recheck=()=>{
 document.addEventListener("visibilitychange",recheck);
 window.addEventListener("focus",recheck);
 
-function build(id,m,uid){
-  const el=document.createElement("div");
-  el.className="m "+(m.uid===uid?"me":"them");
-  if(live&&!keepPos)el.classList.add("in");
-  el.rx={};
+/* ---- Yanıtla / Düzenle / Sil / Gün ayırıcı ---- */
+const ABI='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0"/><path d="M9 9.6h.01M15 9.6h.01"/></svg>';
+const seps=new Map();
+let replyTo=null,editing=null,pendingJump=null;
+function dayLabel(ms){
+  const d=new Date(ms),n=new Date();
+  if(d.toDateString()===n.toDateString())return "Bugün";
+  const y=new Date(n);
+  y.setDate(n.getDate()-1);
+  if(d.toDateString()===y.toDateString())return "Dün";
+  return d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+}
+function snippet(m){
+  return m.text?m.text.slice(0,90):m.img?"📷 Fotoğraf":m.audio?"🎤 Sesli mesaj":m.loc?"📍 Konum":"";
+}
+function showBar(label,txt){
+  $("rbl").textContent=label;
+  $("rbt").textContent=txt;
+  $("replybar").style.display="flex";
+}
+function clearReply(){
+  replyTo=null;
+  editing=null;
+  $("replybar").style.display="none";
+}
+function startReply(el,id){
+  const u=auth.currentUser;
+  editing=null;
+  replyTo={id,uid:el.md.uid,text:snippet(el.md)};
+  showBar((u&&replyTo.uid===u.uid?"Sen":"O")+" için yanıt",replyTo.text);
+  $("tx").focus();
+}
+function startEdit(el,id){
+  replyTo=null;
+  editing=id;
+  showBar("Mesajı düzenliyorsun",el.md.text.slice(0,90));
+  $("tx").value=el.md.text;
+  $("bar").classList.add("has");
+  $("tx").focus();
+}
+async function deleteMsg(id){
+  if(!confirm("Bu mesaj silinsin mi?"))return;
+  if(share&&share.id===id)stopShare();
+  galleryDirty=true;
+  fulls.delete(id);
+  try{
+    await updateDoc(doc(db,"messages",id),{deleted:true,text:deleteField(),img:deleteField(),audio:deleteField(),loc:deleteField(),reply:deleteField(),reactions:deleteField()});
+  }catch(e){}
+}
+function loadOlder(keep){
+  const u=auth.currentUser;
+  if(!u)return;
+  keepPos=keep?{h:msgs.scrollHeight,top:msgs.scrollTop}:null;
+  stuck=false;
+  limitN+=40;
+  subscribe(u);
+}
+function jumpTo(id){
+  const t=rows.get(id);
+  if(t){
+    pendingJump=null;
+    stuck=false;
+    t.scrollIntoView({behavior:"smooth",block:"center"});
+    t.classList.remove("flash");
+    void t.offsetWidth;
+    t.classList.add("flash");
+    return;
+  }
+  pendingJump=id;
+  loadOlder(false);
+}
+$("rbx").onclick=()=>{
+  if(editing){$("tx").value="";$("bar").classList.remove("has")}
+  clearReply();
+};
+
+function fill(el,m,uid){
+  const sig=[m.deleted?1:0,m.text||"",m.edited?1:0,m.img?1:0,m.audio?1:0,m.loc?1:0,m.reply?m.reply.id+"|"+m.reply.text:""].join("~");
+  if(el.sig===sig)return;
+  el.sig=sig;
+  const bd=el.bd;
+  bd.innerHTML="";
+  el.lc=null;
+  el.lcSrc=null;
+  el.ab.style.display=m.deleted?"none":"flex";
+  if(m.deleted){
+    const x=document.createElement("div");
+    x.className="del";
+    x.textContent="Bu mesaj silindi";
+    bd.appendChild(x);
+    return;
+  }
+  if(m.reply){
+    const q=document.createElement("button");
+    q.className="rq";
+    const b=document.createElement("b");
+    b.textContent=m.reply.uid===uid?"Sen":"O";
+    const sp=document.createElement("span");
+    sp.textContent=m.reply.text||"Mesaj";
+    q.appendChild(b);
+    q.appendChild(sp);
+    q.onclick=()=>jumpTo(m.reply.id);
+    bd.appendChild(q);
+  }
   if(m.img){
     const i=document.createElement("img");
     i.className="p";i.src=m.img;i.alt="Fotoğraf";
@@ -304,21 +424,20 @@ function build(id,m,uid){
       if(r.bottom<=v.top)msgs.scrollTop+=r.height+4;
     };
     i.onclick=()=>{
-      if(lp){lp=false;return}
       $("bigimg").src=m.img;
       $("big").style.display="flex";
     };
-    el.appendChild(i);
+    bd.appendChild(i);
   }
   if(m.audio){
     const a=document.createElement("audio");
     a.controls=true;a.preload="metadata";a.src=m.audio;
-    el.appendChild(a);
+    bd.appendChild(a);
   }
   if(m.text){
     const s=document.createElement("div");
     s.textContent=m.text;
-    el.appendChild(s);
+    bd.appendChild(s);
   }
   if(m.loc){
     const c=document.createElement("div");
@@ -339,9 +458,27 @@ function build(id,m,uid){
     a.rel="noopener";
     b.appendChild(h);b.appendChild(sb);b.appendChild(a);
     c.appendChild(f);c.appendChild(b);
-    el.appendChild(c);
+    bd.appendChild(c);
     el.lc={f,h,s:sb,a};
   }
+}
+
+function build(id,m,uid){
+  const el=document.createElement("div");
+  el.className="m "+(m.uid===uid?"me":"them");
+  if(live&&!keepPos)el.classList.add("in");
+  el.rx={};
+  const ab=document.createElement("button");
+  ab.className="ab";
+  ab.setAttribute("aria-label","Mesaj seçenekleri");
+  ab.innerHTML=ABI;
+  ab.onclick=ev=>{ev.stopPropagation();openPick(el,id)};
+  el.appendChild(ab);
+  el.ab=ab;
+  const bd=document.createElement("div");
+  bd.className="bd";
+  el.appendChild(bd);
+  el.bd=bd;
   const t=document.createElement("div");
   t.className="t";
   el.appendChild(t);
@@ -354,29 +491,15 @@ function build(id,m,uid){
   c.className="rx";
   el.appendChild(c);
   el.rxc=c;
-
-  el.addEventListener("pointerdown",e=>{
-    lp=false;
-    sx=e.clientX;sy=e.clientY;
-    clearTimeout(lt);
-    lt=setTimeout(()=>{lp=true;openPick(el,id,m)},420);
-  });
-  ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(lt)));
-  el.addEventListener("pointermove",e=>{
-    if(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)clearTimeout(lt);
-  });
-  el.addEventListener("contextmenu",e=>{
-    e.preventDefault();
-    lp=true;
-    openPick(el,id,m);
-  });
   return el;
 }
 
 async function send(o){
   const u=auth.currentUser;
   if(!u)return;
-  await addDoc(collection(db,"messages"),{...o,uid:u.uid,t:serverTimestamp()});
+  const d={...o,uid:u.uid,t:serverTimestamp()};
+  if(replyTo){d.reply=replyTo;clearReply()}
+  await addDoc(collection(db,"messages"),d);
 }
 
 /* ---- Yıldızlı mesajlar ---- */
@@ -413,6 +536,12 @@ function renderStars(items,uid){
       a.controls=true;a.preload="metadata";a.src=x.audio;
       c.appendChild(a);
     }
+    if(x.deleted){
+      const d0=document.createElement("div");
+      d0.textContent="Bu mesaj silindi";
+      d0.style.fontStyle="italic";
+      c.appendChild(d0);
+    }
     if(x.text){
       const d=document.createElement("div");
       d.textContent=x.text;
@@ -437,7 +566,7 @@ function watchStars(user){
   sunsub=onSnapshot(query(collection(db,"messages"),where("stars."+user.uid,"==",true)),snap=>{
     const items=snap.docs.map(d=>{
       const x=d.data({serverTimestamps:"estimate"});
-      return {id:d.id,uid:x.uid,text:x.text,img:x.img,audio:x.audio,loc:x.loc,t:x.t?x.t.toMillis():Date.now()};
+      return {id:d.id,uid:x.uid,text:x.text,img:x.img,audio:x.audio,loc:x.loc,deleted:x.deleted,t:x.t?x.t.toMillis():Date.now()};
     }).sort((a,b)=>b.t-a.t);
     renderStars(items,user.uid);
   },()=>{});
@@ -657,6 +786,14 @@ $("tx").oninput=()=>$("bar").classList.toggle("has",$("tx").value.trim().length>
 const sendText=()=>{
   const text=$("tx").value.trim();
   if(!text)return;
+  if(editing){
+    const id=editing,old=rows.get(id)&&rows.get(id).md;
+    clearReply();
+    $("tx").value="";
+    $("bar").classList.remove("has");
+    if(old&&old.text!==text)updateDoc(doc(db,"messages",id),{text,edited:true}).catch(()=>{});
+    return;
+  }
   $("tx").value="";
   $("bar").classList.remove("has");
   clearTimeout(tOff);
@@ -694,7 +831,7 @@ $("file").onchange=async e=>{
   }catch(err){alert("Fotoğraf gönderilemedi")}
 };
 
-let rec=null,chunks=[],timer=null;
+let rec=null,chunks=[],timer=null,rti=null;
 $("mic").onclick=async()=>{
   if(rec){rec.stop();return}
   try{
@@ -706,6 +843,8 @@ $("mic").onclick=async()=>{
     rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     rec.onstop=async()=>{
       clearTimeout(timer);
+      clearInterval(rti);
+      $("rt").style.display="none";
       stream.getTracks().forEach(t=>t.stop());
       const type=rec.mimeType||mt||"audio/mp4";
       rec=null;
@@ -725,6 +864,13 @@ $("mic").onclick=async()=>{
     $("mic").classList.add("rec");
     $("mic").innerHTML=STOP;
     timer=setTimeout(()=>{if(rec)rec.stop()},30000);
+    const t0=Date.now();
+    $("rt").textContent="0:00";
+    $("rt").style.display="block";
+    rti=setInterval(()=>{
+      const sec=Math.floor((Date.now()-t0)/1000);
+      $("rt").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+    },250);
   }catch(e){alert("Mikrofon izni verilmedi")}
 };
 
@@ -749,13 +895,21 @@ function subscribe(user){
       const m=d.data({serverTimestamps:"estimate"});
       if(m.uid===user.uid&&m.seen)lastSeen=d.id;
     });
-    let prev=null;
+    let prev=null,prevDay=null;
+    const used=new Set();
+    const put=node=>{
+      const exp=prev?prev.nextSibling:msgs.firstChild;
+      if(node!==exp)msgs.insertBefore(node,exp);
+      prev=node;
+    };
     snap.docs.forEach(d=>{
       const m=d.data({serverTimestamps:"estimate"});
       let el=rows.get(d.id);
       if(!el){el=build(d.id,m,user.uid);rows.set(d.id,el)}
+      el.md=m;
+      fill(el,m,user.uid);
       el.star=!!(m.stars&&m.stars[user.uid]);
-      el.tm.textContent=(el.star?"★ ":"")+(m.t?fmt(m.t.toDate()):"");
+      el.tm.textContent=(el.star?"★ ":"")+(m.edited&&!m.deleted?"düzenlendi · ":"")+(m.t?fmt(m.t.toDate()):"");
       if(d.id===lastSeen&&m.seen){
         const stx=fmt(m.seen.toDate());
         if(el.sn.dataset.v!==stx){
@@ -770,33 +924,42 @@ function subscribe(user){
         el.sn.style.display="none";
       }
       renderRx(el,m.reactions,user.uid);
-      if(m.loc){el.lm=m;renderLoc(el,m)}
-      const exp=prev?prev.nextSibling:msgs.firstChild;
-      if(el!==exp)msgs.insertBefore(el,exp);
-      prev=el;
+      if(m.loc){el.lm=m;renderLoc(el,m)}else{el.lm=null}
+      const ms=m.t?m.t.toMillis():Date.now();
+      const dk=new Date(ms).toDateString();
+      if(dk!==prevDay){
+        let sp=seps.get(dk);
+        if(!sp){sp=document.createElement("div");sp.className="dsep";seps.set(dk,sp)}
+        sp.textContent=dayLabel(ms);
+        used.add(dk);
+        put(sp);
+        prevDay=dk;
+      }
+      put(el);
     });
+    seps.forEach((sp,k)=>{if(!used.has(k)){sp.remove();seps.delete(k)}});
     if(keepPos){
       if(!snap0.metadata.fromCache){
         msgs.scrollTop=keepPos.top+(msgs.scrollHeight-keepPos.h);
         keepPos=null;
       }
-    }else if(snap0.docChanges().some(c=>c.type==="added")){
+    }else if(!pendingJump&&snap0.docChanges().some(c=>c.type==="added")){
       stick();
     }
     markSeen(snap,user.uid);
     live=true;
+    if(pendingJump){
+      if(rows.get(pendingJump)){jumpTo(pendingJump)}
+      else if(!snap0.metadata.fromCache){
+        if(snap0.size>=limitN&&limitN<400)loadOlder(false);
+        else pendingJump=null;
+      }
+    }
     if(galleryDirty&&$("v2").style.display==="block")loadGallery();
   });
 }
 
-$("older").onclick=()=>{
-  const u=auth.currentUser;
-  if(!u)return;
-  keepPos={h:msgs.scrollHeight,top:msgs.scrollTop};
-  stuck=false;
-  limitN+=40;
-  subscribe(u);
-};
+$("older").onclick=()=>loadOlder(true);
 
 onAuthStateChanged(auth,user=>{
   if(unsub){unsub();unsub=null}
@@ -808,6 +971,9 @@ onAuthStateChanged(auth,user=>{
   setTyping(false);
   dropShare();
   rows.clear();
+  seps.clear();
+  pendingJump=null;
+  clearReply();
   marking.clear();
   fulls.clear();
   thumbs.clear();
