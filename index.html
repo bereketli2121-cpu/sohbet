@@ -115,6 +115,12 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 #rt{display:none;font-variant-numeric:tabular-nums;color:var(--rose2);font-weight:800;font-size:14px;padding:0 4px}
 .cp.dl{color:#c92a2a}
 #pick{max-height:calc(100dvh - 16px);overflow-y:auto}
+.tl{display:flex;align-items:center;gap:10px}
+#rose{width:34px;height:34px;flex:none;border-radius:50%;background:var(--blush);border:1px solid var(--line);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center}
+#rose.cool{opacity:.4}
+#rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+#rain span{position:absolute;top:-48px;pointer-events:none;will-change:transform,opacity;animation:fall 3s linear both}
+@keyframes fall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate3d(var(--dx),calc(100vh + 90px),0) rotate(var(--rot));opacity:0}}
 #scrim{display:none;position:fixed;inset:0;z-index:20}
 #pick{position:fixed;background:#fff;border-radius:28px;padding:6px;box-shadow:0 10px 30px rgba(160,60,95,.2);animation:pop .14s ease-out;max-width:calc(100vw - 16px)}
 .er{display:flex;gap:2px}
@@ -155,7 +161,7 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 </div>
 
 <div id="chat">
-<div id="top"><div><h1>Beyzos Lounge</h1><div id="sub"></div></div><button id="out">Çıkış</button></div>
+<div id="top"><div class="tl"><div><h1>Beyzos Lounge</h1><div id="sub"></div></div><button id="rose" aria-label="Gül yağmuru gönder">🌹</button></div><button id="out">Çıkış</button></div>
 <div id="tabs">
 <button class="tab on" id="tabChat">Mesajlar</button>
 <button class="tab" id="tabPh">Fotoğraflar</button>
@@ -197,6 +203,7 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 </div></div>
 <input type="file" id="file" accept="image/*" style="display:none">
 <div id="big"><img id="bigimg" alt=""></div>
+<div id="rain"></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -500,6 +507,53 @@ async function send(o){
   const d={...o,uid:u.uid,t:serverTimestamp()};
   if(replyTo){d.reply=replyTo;clearReply()}
   await addDoc(collection(db,"messages"),d);
+}
+
+/* ---- Gül yağmuru ---- */
+let rainBase,rainUnsub=null,rainActive=false,rainCool=0;
+function rain(){
+  if(rainActive||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  rainActive=true;
+  const box=$("rain");
+  const E=["💗","🌹","💕","🌸"];
+  for(let i=0;i<38;i++){
+    const sp=document.createElement("span");
+    sp.textContent=E[Math.floor(Math.random()*E.length)];
+    sp.style.left=(Math.random()*94)+"%";
+    sp.style.fontSize=(18+Math.random()*18)+"px";
+    sp.style.animationDuration=(2.6+Math.random())+"s";
+    sp.style.animationDelay=(Math.random()*1.2)+"s";
+    sp.style.setProperty("--dx",(Math.random()*120-60)+"px");
+    sp.style.setProperty("--rot",(Math.random()*120-60)+"deg");
+    box.appendChild(sp);
+  }
+  setTimeout(()=>{box.innerHTML="";rainActive=false},5200);
+}
+$("rose").onclick=()=>{
+  const u=auth.currentUser;
+  if(!u)return;
+  const now=Date.now();
+  if(now<rainCool)return;
+  rainCool=now+5000;
+  $("rose").classList.add("cool");
+  setTimeout(()=>$("rose").classList.remove("cool"),5000);
+  rain();
+  setDoc(doc(db,"status","rain"),{by:u.uid,at:now}).catch(()=>{});
+};
+function watchRain(user){
+  rainBase=undefined;
+  rainUnsub=onSnapshot(doc(db,"status","rain"),snap=>{
+    const x=snap.exists()?snap.data():null;
+    const at=x?x.at:0;
+    if(rainBase===undefined){
+      if(!snap.metadata.fromCache)rainBase=at;
+      return;
+    }
+    if(at&&at!==rainBase){
+      rainBase=at;
+      if(x.by!==user.uid)rain();
+    }
+  },()=>{});
 }
 
 /* ---- Yıldızlı mesajlar ---- */
@@ -965,6 +1019,9 @@ onAuthStateChanged(auth,user=>{
   if(unsub){unsub();unsub=null}
   if(tunsub){tunsub();tunsub=null}
   if(sunsub){sunsub();sunsub=null}
+  if(rainUnsub){rainUnsub();rainUnsub=null}
+  $("rain").innerHTML="";
+  rainActive=false;
   $("slist").innerHTML="";
   $("sstat").style.display="none";
   live=false;
@@ -995,6 +1052,7 @@ onAuthStateChanged(auth,user=>{
   subscribe(user);
   watchTyping(user);
   watchStars(user);
+  watchRain(user);
 });
 </script>
 </body>
