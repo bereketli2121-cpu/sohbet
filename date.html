@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffafb">
+<title>Sana bir sorum var</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--rose:#e8467c;--rose2:#d42a66;--ink:#2b2027;--fog:#9c8a94;--line:#f5e3ea;--grad:linear-gradient(135deg,#f46095,#d42a66)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Plus Jakarta Sans",-apple-system,sans-serif;color:var(--ink);background:radial-gradient(800px 420px at 50% -120px,#ffe0ea,rgba(255,224,234,0) 70%),#fffafb;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;overflow-x:hidden}
+.wrap{width:100%;max-width:420px;text-align:center}
+.ticket{display:inline-block;padding:8px 16px;border:1.5px dashed #f0a9c1;border-radius:12px;background:#fff;color:var(--rose2);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:22px;animation:rise .6s both}
+h1{margin:0 0 10px;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:44px;line-height:1.05;color:var(--rose2);animation:rise .6s .1s both}
+.sub{margin:0 0 34px;color:var(--fog);font-size:16px;line-height:1.5;animation:rise .6s .2s both}
+.row{display:flex;align-items:center;justify-content:center;gap:14px;min-height:64px;animation:rise .6s .3s both}
+button{font:inherit;border:0;cursor:pointer}
+#yes{background:var(--grad);color:#fff;font-weight:800;font-size:18px;padding:16px 38px;border-radius:30px;box-shadow:0 10px 26px rgba(212,42,102,.35);transition:transform .25s cubic-bezier(.2,.9,.3,1.2)}
+#no{background:#fff;color:var(--fog);font-weight:700;font-size:16px;padding:14px 26px;border-radius:30px;border:1.5px solid var(--line);box-shadow:0 2px 10px rgba(160,60,95,.08);transition:left .25s ease,top .25s ease,transform .25s;z-index:5}
+#hint{min-height:24px;margin-top:22px;color:var(--rose2);font-weight:700;font-size:15px}
+#ok{display:none}
+#ok .heart{font-size:64px;animation:beat 1.1s infinite}
+#ok h2{margin:8px 0 6px;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:40px;color:var(--rose2)}
+#ok p{margin:0 0 22px;color:var(--fog);line-height:1.5}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 22px rgba(160,60,95,.1);padding:6px 18px;text-align:left;margin-bottom:22px}
+.card div{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
+.card div:last-child{border-bottom:0}
+.card b{color:var(--fog);font-weight:600}
+.card span{font-weight:700;text-align:right}
+.go{display:inline-block;background:var(--grad);color:#fff;text-decoration:none;font-weight:800;padding:14px 30px;border-radius:26px;box-shadow:0 8px 22px rgba(212,42,102,.3)}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cf"></canvas>
+<div class="wrap">
+<div id="ask">
+<div class="ticket">Sipariş No: 001 · 1 × Date · Ekstra sevgiyle</div>
+<h1 id="title"></h1>
+<p class="sub" id="sub"></p>
+<div class="row">
+<button id="yes">Evet 💗</button>
+<button id="no">Hayır</button>
+</div>
+<div id="hint"></div>
+</div>
+<div id="ok">
+<div class="heart">💗</div>
+<h2>Biliyordum!</h2>
+<p id="oknote"></p>
+<div class="card" id="card"></div>
+<a class="go" id="chat" href="#">Sohbete dön</a>
+</div>
+</div>
+
+<script>
+/* ===== BURAYI KENDİNE GÖRE DEĞİŞTİR ===== */
+const CFG={
+  isim:"",
+  baslik:"Benimle bir date'e çıkar mısın?",
+  alt:"Sana küçük bir sürprizim var.",
+  mesaj:"Seninle vakit geçirmek bile güzel. Detaylar aşağıda.",
+  detay:[
+    ["Gün","Yarın"],
+    ["Saat","Akşam, saatini sana yazacağım"],
+    ["Yer","Sürpriz 🤫"]
+  ],
+  sohbetLink:"https://bereketli2121-cpu.github.io/sohbet/"
+};
+/* ======================================== */
+
+const $=id=>document.getElementById(id);
+$("title").textContent=(CFG.isim?CFG.isim+", ":"")+CFG.baslik;
+$("sub").textContent=CFG.alt;
+$("oknote").textContent=CFG.mesaj;
+$("chat").href=CFG.sohbetLink;
+CFG.detay.forEach(([k,v])=>{
+  const d=document.createElement("div");
+  const b=document.createElement("b");b.textContent=k;
+  const s=document.createElement("span");s.textContent=v;
+  d.appendChild(b);d.appendChild(s);
+  $("card").appendChild(d);
+});
+
+const yes=$("yes"),no=$("no");
+const lines=["","Emin misin? 🥺","Bir daha düşün istersen…","Bu butona basamazsın bence 😄","Hayır demek zor, biliyorum","Bak Evet büyüyor, işaret bu","Pes etmiyorum, sen de etme 💗","Son şans: Evet!"];
+let n=0;
+
+function dodge(e){
+  if(e&&e.cancelable)e.preventDefault();
+  n++;
+  const w=no.offsetWidth,h=no.offsetHeight,pad=14;
+  no.style.position="fixed";
+  const yr=yes.getBoundingClientRect();
+  let x=0,y=0;
+  for(let i=0;i<14;i++){
+    x=pad+Math.random()*Math.max(1,innerWidth-w-pad*2);
+    y=pad+Math.random()*Math.max(1,innerHeight-h-pad*2);
+    const hit=x<yr.right+10&&x+w>yr.left-10&&y<yr.bottom+10&&y+h>yr.top-10;
+    if(!hit)break;
+  }
+  no.style.left=x+"px";
+  no.style.top=y+"px";
+  no.style.transform="scale("+Math.max(.6,1-n*.045)+")";
+  yes.style.transform="scale("+Math.min(1.6,1+n*.07)+")";
+  $("hint").textContent=lines[Math.min(n,lines.length-1)];
+}
+no.addEventListener("pointerenter",dodge);
+no.addEventListener("click",dodge);
+
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("cf"),x=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  const cols=["#f46095","#d42a66","#ffc2d6","#ff8fb1","#ffd6e3"];
+  const P=Array.from({length:150},()=>({
+    x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,
+    r:4+Math.random()*6,vy:2+Math.random()*3.5,vx:-1.5+Math.random()*3,
+    a:Math.random()*6,va:-.2+Math.random()*.4,
+    c:cols[Math.floor(Math.random()*cols.length)]
+  }));
+  let f=0;
+  (function t(){
+    x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.a+=p.va;
+      x.save();x.translate(p.x,p.y);x.rotate(p.a);
+      x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);
+      x.restore();
+    });
+    if(++f<280)requestAnimationFrame(t);else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+yes.onclick=()=>{
+  no.style.display="none";
+  $("ask").style.display="none";
+  $("ok").style.display="block";
+  confetti();
+};
+</script>
+</body>
+</html>
