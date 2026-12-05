@@ -121,6 +121,13 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 #rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
 #rain span{position:absolute;top:-48px;pointer-events:none;will-change:transform,opacity;animation:fall var(--d,3s) linear var(--w,0s) both}
 @keyframes fall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate3d(var(--dx),calc(100vh + 90px),0) rotate(var(--rot));opacity:0}}
+.tr{display:flex;align-items:center;gap:8px}
+#lockb{width:34px;height:34px;flex:none;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:16px;line-height:1;display:none;align-items:center;justify-content:center}
+#closed{display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(800px 380px at 50% -100px,#ffe4ed,rgba(255,228,237,0) 70%),#fffafb}
+#closed .moon{font-size:56px;margin-bottom:10px}
+#closed h2{margin:0 0 8px;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:34px;line-height:1.1;color:var(--rose2)}
+#closed p{margin:0 0 22px;color:var(--fog);font-size:16px}
+#reopen{display:none;background:var(--grad);color:#fff;font-weight:800;font-size:16px;padding:14px 34px;border-radius:26px;box-shadow:0 8px 22px rgba(212,42,102,.3)}
 #scrim{display:none;position:fixed;inset:0;z-index:20}
 #pick{position:fixed;background:#fff;border-radius:28px;padding:6px;box-shadow:0 10px 30px rgba(160,60,95,.2);animation:pop .14s ease-out;max-width:calc(100vw - 16px)}
 .er{display:flex;gap:2px}
@@ -161,7 +168,7 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 </div>
 
 <div id="chat">
-<div id="top"><div class="tl"><div><h1>Beyzos Lounge</h1><div id="sub"></div></div><button id="rose" aria-label="Gül yağmuru gönder">🌹</button></div><button id="out">Çıkış</button></div>
+<div id="top"><div class="tl"><div><h1>Beyzos Lounge</h1><div id="sub"></div></div><button id="rose" aria-label="Gül yağmuru gönder">🌹</button></div><div class="tr"><button id="lockb" aria-label="Uygulamayı kapat">🌙</button><button id="out">Çıkış</button></div></div>
 <div id="tabs">
 <button class="tab on" id="tabChat">Mesajlar</button>
 <button class="tab" id="tabPh">Fotoğraflar</button>
@@ -204,6 +211,7 @@ audio{display:block;width:230px;max-width:100%;height:36px}
 <input type="file" id="file" accept="image/*" style="display:none">
 <div id="big"><img id="bigimg" alt=""></div>
 <div id="rain"></div>
+<div id="closed"><div><div class="moon">🌙</div><h2>Beyzos Lounge şu an kapalı</h2><p>Biraz sonra tekrar görüşürüz.</p><button id="reopen">Tekrar aç</button></div></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -555,6 +563,33 @@ function watchRain(user){
     }
   },()=>{});
 }
+
+/* ---- Uygulamayı kapat / aç ---- */
+/* Sadece sen kapatıp açabilmek istersen, Firebase > Authentication > Users bölümündeki kendi "User UID" değerini tırnakların arasına yaz. Boş bırakırsan iki hesap da kapatabilir. */
+const ADMIN_UID="";
+let lockUnsub=null;
+function watchLock(user){
+  const canUse=!ADMIN_UID||user.uid===ADMIN_UID;
+  $("lockb").style.display=canUse?"flex":"none";
+  lockUnsub=onSnapshot(doc(db,"status","lock"),snap=>{
+    const x=snap.exists()?snap.data():null;
+    const closed=!!(x&&x.closed);
+    $("closed").style.display=closed?"flex":"none";
+    const mayOpen=closed&&(ADMIN_UID?user.uid===ADMIN_UID:x.by===user.uid);
+    $("reopen").style.display=mayOpen?"inline-block":"none";
+  },()=>{});
+}
+$("lockb").onclick=()=>{
+  const u=auth.currentUser;
+  if(!u)return;
+  if(!confirm("Uygulama herkes için kapatılsın mı? Tekrar açana kadar kimse kullanamaz."))return;
+  setDoc(doc(db,"status","lock"),{closed:true,by:u.uid,at:Date.now()}).catch(()=>{});
+};
+$("reopen").onclick=()=>{
+  const u=auth.currentUser;
+  if(!u)return;
+  setDoc(doc(db,"status","lock"),{closed:false,by:u.uid,at:Date.now()}).catch(()=>{});
+};
 
 /* ---- Yıldızlı mesajlar ---- */
 let sunsub=null;
@@ -1020,6 +1055,8 @@ onAuthStateChanged(auth,user=>{
   if(tunsub){tunsub();tunsub=null}
   if(sunsub){sunsub();sunsub=null}
   if(rainUnsub){rainUnsub();rainUnsub=null}
+  if(lockUnsub){lockUnsub();lockUnsub=null}
+  $("closed").style.display="none";
   $("rain").innerHTML="";
   rainActive=false;
   $("slist").innerHTML="";
@@ -1053,6 +1090,7 @@ onAuthStateChanged(auth,user=>{
   watchTyping(user);
   watchStars(user);
   watchRain(user);
+  watchLock(user);
 });
 </script>
 </body>
